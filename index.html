@@ -1,0 +1,990 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>AI短剧成本测算器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+:root {
+color-scheme: light dark;
+--bg: #f4f4f1;
+--surface: #ffffff;
+--surface-2: #ececea;
+--ink: #1c1e22;
+--ink-2: #4c5158;
+--ink-3: #83898f;
+--line: #d9d9d3;
+--accent: #b3372a;
+--accent-ink: #ffffff;
+--accent-soft: #f7e8e5;
+--good: #1e7a4f;
+--good-soft: #e3f0e8;
+--warn: #9a6a12;
+--warn-soft: #f6ecd4;
+--bad: #b3372a;
+--bad-soft: #f7e8e5;
+--bar: #2e4a5e;
+--bar-2: #b3372a;
+--shadow: 0 1px 2px rgba(20, 22, 26,.06), 0 8px 24px rgba(20, 22, 26,.06);
+--radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+:root {
+--bg: #131518;
+--surface: #1d2024;
+--surface-2: #26292e;
+--ink: #eceee9;
+--ink-2: #b6bab0;
+--ink-3: #878d84;
+--line: #35383d;
+--accent: #e0654f;
+--accent-ink: #1c1210;
+--accent-soft: #3a2420;
+--good: #4cb383;
+--good-soft: #1e2f27;
+--warn: #d9a83f;
+--warn-soft: #332b18;
+--bad: #e0654f;
+--bad-soft: #3a2420;
+--bar: #7fa3ba;
+--bar-2: #e0654f;
+--shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+}
+}
+* { box-sizing: border-box;}
+html { -webkit-text-size-adjust: 100%;}
+body {
+margin: 0;
+background: var(--bg);
+color: var(--ink);
+font-family: "Noto Sans SC", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+font-size: 15px;
+line-height: 1.65;
+}
+.serif { font-family: "Noto Serif SC", "Songti SC", serif;}
+.num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum";}
+
+.wrap { max-width: 1180px; margin: 0 auto; padding: 20px 16px 56px;}
+
+header.top { padding: 10px 2px 18px; border-bottom: 2px solid var(--ink); margin-bottom: 18px;}
+header.top h1 { font-size: clamp(26px, 5vw, 38px); font-weight: 900; margin: 0 0 6px; letter-spacing:.01em;}
+header.top p.lede { margin: 0; color: var(--ink-2); max-width: 46em; font-size: 15px;}
+.dateline { display: inline-block; margin-top: 10px; font-size: 12.5px; color: var(--ink-2); border: 1px solid var(--line); background: var(--surface); padding: 3px 10px; border-radius: 999px;}
+.dateline b { color: var(--accent); font-weight: 700;}
+
+.presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 18px;}
+.presets.plabel { font-size: 13px; color: var(--ink-2); margin-right: 2px;}
+.preset-btn {
+appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+font: inherit; font-size: 13.5px; font-weight: 500; padding: 8px 14px; border-radius: 999px; cursor: pointer; min-height: 38px;
+}
+.preset-btn:hover { border-color: var(--ink-3);}
+.preset-btn.active { background: var(--ink); color: var(--bg); border-color: var(--ink);}
+
+.layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; align-items: start;}
+@media (max-width: 900px) {.layout { grid-template-columns: minmax(0, 1fr);}}
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; margin-bottom: 16px;}
+.card h2 { font-size: 17px; font-weight: 700; margin: 0 0 4px; display: flex; align-items: baseline; gap: 8px;}
+.card h2.step { font-family: "Noto Serif SC", serif; color: var(--accent); font-weight: 900; font-size: 15px;}
+.card.sub { font-size: 12.5px; color: var(--ink-3); margin: 0 0 12px;}
+
+.field { padding: 10px 0; border-top: 1px dashed var(--line);}
+.field:first-of-type { border-top: none; padding-top: 2px;}
+.field-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px;}
+.field-head label { font-weight: 500; font-size: 14.5px;}
+.field-head.val { display: flex; align-items: center; gap: 4px; flex: none;}
+.field-head input[type="number"] {
+width: 92px; text-align: right; font: inherit; font-size: 15px; font-weight: 700;
+border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; background: var(--bg); color: var(--ink); min-height: 36px;
+}
+.field-head.unit { font-size: 12.5px; color: var(--ink-3);}
+.field.note { font-size: 12px; color: var(--ink-3); margin: 5px 0 0; line-height: 1.55;}
+.field.note b { color: var(--ink-2); font-weight: 600;}
+input[type="range"] { width: 100%; accent-color: var(--accent); height: 36px; margin: 0; cursor: pointer;}
+
+.seg { display: flex; gap: 6px; flex-wrap: wrap;}
+.seg button {
+appearance: none; border: 1px solid var(--line); background: var(--bg); color: var(--ink-2);
+font: inherit; font-size: 13.5px; padding: 7px 13px; border-radius: 8px; cursor: pointer; min-height: 38px; font-weight: 500;
+}
+.seg button.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700;}
+
+/* Results */
+.results { position: sticky; top: 12px;}
+@media (max-width: 900px) {.results { position: static;}}
+.hero-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 6px;}
+@media (max-width: 460px) {.hero-nums { grid-template-columns: 1fr;}}
+.hero-num { background: var(--surface-2); border-radius: 8px; padding: 12px 14px;}
+.hero-num.k { font-size: 12.5px; color: var(--ink-2); margin: 0 0 2px;}
+.hero-num.v { font-family: "Noto Serif SC", serif; font-size: clamp(24px, 4.5vw, 32px); font-weight: 900; line-height: 1.15; margin: 0;}
+.hero-num.v small { font-size: 14px; font-weight: 700;}
+.hero-num.main { background: var(--accent-soft);}
+.hero-num.main.v { color: var(--accent);}
+.mini-stats { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-2); margin-top: 8px;}
+.mini-stats b { color: var(--ink); font-weight: 700;}
+
+table { width: 100%; border-collapse: collapse; font-size: 13.5px;}
+th, td { padding: 7px 6px; text-align: right; border-bottom: 1px solid var(--line); vertical-align: top;}
+th:first-child, td:first-child { text-align: left;}
+thead th { font-size: 12px; color: var(--ink-3); font-weight: 500; border-bottom: 1.5px solid var(--line);}
+tr.total td { font-weight: 700; border-bottom: none; border-top: 1.5px solid var(--ink);}
+td.src { display: block; font-size: 11px; color: var(--ink-3); font-weight: 400;}
+.bar-row { display: flex; align-items: center; gap: 8px; margin: 3px 0; font-size: 12px;}
+.bar-row.bl { width: 86px; flex: none; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.bar-row.bt { flex: 1; height: 10px; background: var(--surface-2); border-radius: 3px; overflow: hidden;}
+.bar-row.bf { height: 100%; background: var(--bar); border-radius: 3px;}
+.bar-row.bf.hot { background: var(--bar-2);}
+.bar-row.bp { width: 44px; flex: none; text-align: right; color: var(--ink-2);}
+
+.verdict { border-radius: 8px; padding: 12px 14px; font-size: 14px; margin-top: 12px;}
+.verdict.bad { background: var(--bad-soft);}
+.verdict.warn { background: var(--warn-soft);}
+.verdict.good { background: var(--good-soft);}
+.verdict b { font-weight: 700;}
+.pos { color: var(--good); font-weight: 700;}
+.neg { color: var(--bad); font-weight: 700;}
+
+.bench { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;}
+@media (max-width: 520px) {.bench { grid-template-columns: 1fr;}}
+.bench.b { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 13px;}
+.bench.b.bk { color: var(--ink-2); font-size: 12.5px;}
+.bench.b.bv { font-weight: 700; font-size: 15px;}
+.bench.b.you { border-color: var(--accent); background: var(--accent-soft);}
+
+.chart-box { width: 100%;}
+.chart-box svg { width: 100%; height: auto; display: block;}
+.legend { display: flex; gap: 16px; font-size: 12px; color: var(--ink-2); margin-top: 6px; flex-wrap: wrap;}
+.legend.sw { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 5px; border-radius: 2px;}
+
+.copy-btn {
+appearance: none; width: 100%; border: none; background: var(--ink); color: var(--bg);
+font: inherit; font-weight: 700; font-size: 15px; padding: 12px; border-radius: 8px; cursor: pointer; min-height: 48px;
+}
+.copy-btn:active { opacity:.85;}
+.copy-ok { text-align: center; font-size: 13px; color: var(--good); min-height: 20px; margin: 6px 0 0;}
+
+footer.notes { margin-top: 26px; border-top: 2px solid var(--ink); padding-top: 14px; font-size: 12.5px; color: var(--ink-2);}
+footer.notes h3 { font-size: 13.5px; color: var(--ink); margin: 14px 0 6px;}
+footer.notes h3:first-child { margin-top: 0;}
+footer.notes ul { margin: 0; padding-left: 18px;}
+footer.notes li { margin: 3px 0;}
+footer.notes a { color: var(--accent); text-decoration: none; word-break: break-all;}
+footer.notes a:hover { text-decoration: underline;}
+.tag-hedge { display: inline-block; font-size: 11px; border: 1px solid var(--warn); color: var(--warn); border-radius: 4px; padding: 0 5px; margin-left: 4px; vertical-align: 1px; white-space: nowrap;}
+
+/* ===== 授权门 ===== */
+body.locked { overflow: hidden;}
+.gate {
+position: fixed; inset: 0; z-index: 60; overflow-y: auto;
+background: var(--bg);
+background: color-mix(in srgb, var(--bg) 78%, transparent);
+backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
+display: flex; align-items: flex-start; justify-content: center; padding: 28px 14px 40px;
+}
+.gate[hidden] { display: none;}
+.gate-card {
+background: var(--surface); border: 1.5px solid var(--ink); border-radius: 12px; box-shadow: var(--shadow);
+max-width: 520px; width: 100%; padding: 26px 24px 22px; margin: auto 0;
+}
+.gate-card.kicker { font-size: 12.5px; font-weight: 700; color: var(--accent); letter-spacing:.14em; margin: 0 0 8px;}
+.gate-card h2 { font-family: "Noto Serif SC", serif; font-size: 25px; font-weight: 900; margin: 0 0 8px; line-height: 1.3;}
+.gate-card p { margin: 0 0 10px; color: var(--ink-2); font-size: 14px;}
+.gate-card p b { color: var(--ink);}
+.gate-form { display: flex; gap: 8px; margin: 16px 0 4px;}
+.gate-form input {
+flex: 1; min-width: 0; font: inherit; font-size: 16px; font-weight: 700; letter-spacing:.06em; text-transform: uppercase;
+border: 1.5px solid var(--line); border-radius: 8px; padding: 11px 12px; background: var(--bg); color: var(--ink); min-height: 48px;
+}
+.gate-form input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent);}
+.gate-form button {
+appearance: none; border: none; background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 700; font-size: 15px;
+padding: 11px 18px; border-radius: 8px; cursor: pointer; min-height: 48px; flex: none;
+}
+.gate-form button:active { opacity:.85;}
+.gate-err { color: var(--bad); font-size: 13.5px; font-weight: 500; min-height: 22px; margin: 4px 0 0;}
+.gate-rules { margin: 10px 0 0; padding: 12px 14px; background: var(--surface-2); border-radius: 8px; font-size: 13px; color: var(--ink-2);}
+.gate-rules li { margin: 4px 0;}
+.gate-rules ul { margin: 0; padding-left: 18px;}
+.gate-card details { margin-top: 14px; font-size: 13px; color: var(--ink-2);}
+.gate-card summary { cursor: pointer; font-weight: 700; color: var(--ink); padding: 6px 0;}
+.auth-bar {
+display: none; align-items: center; flex-wrap: wrap; gap: 6px 12px;
+border: 1px solid var(--good); background: var(--good-soft); border-radius: 8px;
+padding: 8px 12px; font-size: 13px; margin: 0 0 16px;
+}
+.auth-bar.show { display: flex;}
+.auth-bar b { color: var(--good); font-weight: 700;}
+.auth-bar button {
+appearance: none; margin-left: auto; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+font: inherit; font-size: 12.5px; padding: 5px 11px; border-radius: 999px; cursor: pointer; min-height: 32px;
+}
+.wm {
+position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; display: none;
+}
+.wm.show { display: block;}
+.wm span {
+position: absolute; top: 46%; left: 50%; transform: translate(-50%, -50%) rotate(-16deg);
+font-family: "Noto Serif SC", serif; font-weight: 900; font-size: 21px; letter-spacing:.2em; white-space: nowrap;
+color: var(--ink); opacity:.07;
+}
+.results { isolation: isolate;}
+</style>
+</head>
+<body class="locked">
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+<div class="gate-card">
+<p class="kicker">购买者专享 · 一人一码</p>
+<h2 id="gate-title">输入授权码，解锁测算器</h2>
+<p>这个测算器是《AI 短剧入局调研包》的配套工具，<b>光有链接还不能用</b>。购买后，卖家会通过闲鱼私信发你一枚专属授权码（一人一码），在下面输入即可解锁本页全部功能。</p>
+<form class="gate-form" id="gate-form">
+<input type="text" id="gate-input" placeholder="例如 XSZR-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="授权码" />
+<button type="submit">解锁</button>
+</form>
+<p class="gate-err" id="gate-err" role="alert"></p>
+<div class="gate-rules">
+<ul>
+<li><b>一人一码</b>：你的码只发给你一个人，转给别人用属于违约，卖家可作废该码。</li>
+<li><b>刷新或重新打开本页需要重新输入</b>——码就留在你的购买私信里，随时能找回，不绑设备、换手机电脑照样用。</li>
+<li><b>结果带水印</b>：解锁后，测算结果区和复制出去的账单都会带上你的授权码尾号，截图外传能查到来源。</li>
+</ul>
+</div>
+<details>
+<summary>还没有授权码？</summary>
+<p style="margin-top:6px;">请回到闲鱼商品页购买《AI 短剧入局调研报告＋成本测算器》，付款后私信卖家领取你的专属授权码。只收到链接、没有码，是无法使用的。</p>
+</details>
+<details>
+<summary>码输对了却提示无效？</summary>
+<p style="margin-top:6px;">先检查三处：字母 O 和数字 0、字母 I 和数字 1 不要混；连字符可打可不打；复制时别带空格。还不行就把购买截图私信卖家，卖家核对后补发。</p>
+</details>
+</div>
+</div>
+<div class="wrap">
+<header class="top">
+<h1 class="serif">AI 短剧成本测算器</h1>
+<p class="lede">把一部 AI 短剧的账算到分项：剧本、抽卡、配音、工具、你的时间，再加上最容易被漏掉的大头——投流。所有默认单价都来自《AI 短剧入局调研报告》的实测与行业口径，拖动滑杆换成你自己的数，结论立刻重算。</p>
+<span class="dateline">单价口径截至 <b>2026 年 11 月 28 日</b> · 工具价格为 2026 年 10 月核对的官方页口径，订阅前请再看官网</span>
+<span class="dateline">授权使用 · 一人一码 · 结果带买家水印</span>
+</header>
+
+<div class="auth-bar" id="auth-bar" role="status">
+<span><b>已授权</b> · <span id="auth-who">购买者</span> · 授权码尾号 <b class="num" id="auth-tail">····</b></span>
+<span style="color:var(--ink-2);">结果区水印与复制账单均带此尾号，请勿外传你的授权码</span>
+<button type="button" id="relock-btn">锁定本页</button>
+</div>
+
+<div class="presets" role="group" aria-label="预设方案">
+<span class="plabel">一键套用场景：</span>
+<button class="preset-btn" data-preset="trial" type="button">极简试水（3 集）</button>
+<button class="preset-btn active" data-preset="solo" type="button">单人自制 60 集</button>
+<button class="preset-btn" data-preset="premium" type="button">精品仿真人</button>
+<button class="preset-btn" data-preset="paid" type="button">付费剧 + 投流</button>
+</div>
+
+<div class="layout">
+<!-- ============ INPUTS ============ -->
+<div class="inputs">
+
+<section class="card" aria-label="规模">
+<h2><span class="step">壹</span>规模：一部多大的剧</h2>
+<p class="sub">先定盘子。报告里的成本分档都是按 60–80 集、成片 60–120 分钟算的。</p>
+<div class="field">
+<div class="field-head"><label for="eps">总集数</label>
+<span class="val"><input type="number" id="eps-n" min="1" max="200" step="1" value="60" /><span class="unit">集</span></span></div>
+<input type="range" id="eps" min="1" max="120" step="1" value="60" />
+</div>
+<div class="field">
+<div class="field-head"><label for="sec">每集时长</label>
+<span class="val"><input type="number" id="sec-n" min="30" max="300" step="5" value="90" /><span class="unit">秒</span></span></div>
+<input type="range" id="sec" min="30" max="240" step="5" value="90" />
+<p class="note">行业主流 1–2 分钟/集。成片总时长：<b class="num" id="total-min">90 分钟</b>。</p>
+</div>
+</section>
+
+<section class="card" aria-label="生成参数">
+<h2><span class="step">贰</span>生成参数：抽卡决定算力账</h2>
+<p class="sub">有效秒成本 = 生成单价 × 抽卡倍数。出片率是全表最大的变量：出片率从 20% 掉到 10%，单集成本从 894 元涨到 1,164 元（跨进通模型）。</p>
+<div class="field">
+<div class="field-head"><label for="price">视频生成单价</label>
+<span class="val"><input type="number" id="price-n" min="0.1" max="3" step="0.01" value="0.60" /><span class="unit">元/秒</span></span></div>
+<input type="range" id="price" min="0.1" max="2" step="0.01" value="0.60" />
+<p class="note">火山方舟 Seedance 官方价（720p）：Mini 约 <b>0.50 元/秒</b>、标准版 2.0 约 <b>0.99 元/秒</b>；第三方折扣价可再低。会员积分制（即梦等）请按实际消耗折算。</p>
+</div>
+<div class="field">
+<div class="field-head"><label for="redraw">平均抽卡倍数</label>
+<span class="val"><input type="number" id="redraw-n" min="1" max="15" step="0.5" value="5" /><span class="unit">次/镜头</span></span></div>
+<input type="range" id="redraw" min="1" max="12" step="0.5" value="5" />
+<p class="note">生成几次才出一秒能用的画面。一手经验值 <b>3–8 倍</b>；倍数 5 ≈ 出片率 20%。把倍数从 8 压到 3，省下的就是净利。当前等效出片率：<b class="num" id="yield-rate">20%</b>，有效秒成本 <b class="num" id="eff-price">3.00 元/秒</b>。</p>
+</div>
+</section>
+
+<section class="card" aria-label="每集工种成本">
+<h2><span class="step">叁</span>每集工种成本：AI 替不掉的人工</h2>
+<p class="sub">模型测算里，剧本＋分镜＋剪辑＋本地化等人工环节约占全成本 65%，算力只占约 30%——只盯着会员费省钱，是省错了地方。自己动手的环节填 0，钱会转到下面的「时间成本」里。</p>
+<div class="field">
+<div class="field-head"><label for="script">剧本</label>
+<span class="val"><input type="number" id="script-n" min="0" max="5000" step="10" value="300" /><span class="unit">元/集</span></span></div>
+<input type="range" id="script" min="0" max="2000" step="10" value="300" />
+<p class="note">跨进通模型口径 <b>300 元/集</b>；外包市场价约 <b>500–2,000 元/集</b><span class="tag-hedge">社区口径，仅供参考，未能核实</span>。自己写填 0。</p>
+</div>
+<div class="field">
+<div class="field-head"><label for="image">图像 / 首帧 / 角色图</label>
+<span class="val"><input type="number" id="image-n" min="0" max="1000" step="5" value="60" /><span class="unit">元/集</span></span></div>
+<input type="range" id="image" min="0" max="500" step="5" value="60" />
+<p class="note">社区实测口径：绘图约 <b>60 元/集</b>（6 集沙雕漫剧实测拆解）。角色三视图＋表情资产包的搭建时间计入人力。</p>
+</div>
+<div class="field">
+<div class="field-head"><label for="storyboard">分镜</label>
+<span class="val"><input type="number" id="storyboard-n" min="0" max="2000" step="10" value="100" /><span class="unit">元/集</span></span></div>
+<input type="range" id="storyboard" min="0" max="1000" step="10" value="100" />
+<p class="note">含镜头卡拆分与提示词。外包按件计价更低，改剧本类边角订单几十元/集也常见（投资界调查口径）。</p>
+</div>
+<div class="field">
+<div class="field-head"><label for="dub">配音</label>
+<span class="val"><input type="number" id="dub-n" min="0" max="500" step="1" value="15" /><span class="unit">元/集</span></span></div>
+<input type="range" id="dub" min="0" max="200" step="1" value="15" />
+<p class="note">社区实测约 <b>15 元/集</b>；纯 TTS 按量（海螺 turbo 0.20 元/千字符）约 1 元级/集。先配音、后口型，顺序反了必然返工。</p>
+</div>
+<div class="field">
+<div class="field-head"><label for="edit">剪辑 / 字幕 / 后期</label>
+<span class="val"><input type="number" id="edit-n" min="0" max="2000" step="10" value="150" /><span class="unit">元/集</span></span></div>
+<input type="range" id="edit" min="0" max="1000" step="10" value="150" />
+<p class="note">含字幕、音效、封面与多语本地化（按需）。剧本＋视频＋本组其余项的默认组合 ≈ 模型口径 894 元/集。</p>
+</div>
+<div class="field">
+<div class="field-head"><label for="asset">一次性投入（资产搭建等）</label>
+<span class="val"><input type="number" id="asset-n" min="0" max="100000" step="100" value="0" /><span class="unit">元</span></span></div>
+<input type="range" id="asset" min="0" max="20000" step="100" value="0" />
+<p class="note">角色资产包制作、素材采购等一次性现金支出，不随集数放大。没有就留 0。</p>
+</div>
+</section>
+
+<section class="card" aria-label="工具与周期">
+<h2><span class="step">肆</span>工具订阅与制作周期</h2>
+<p class="sub">工具费按月烧，周期越长烧得越多。单人产能基准：一周出 3–5 分钟成片是现实的（90 分钟成片 ≈ 4–6 个月全职）。</p>
+<div class="field">
+<div class="field-head"><label for="tool">工具订阅合计</label>
+<span class="val"><input type="number" id="tool-n" min="0" max="3000" step="1" value="199" /><span class="unit">元/月</span></span></div>
+<input type="range" id="tool" min="0" max="1000" step="1" value="199" />
+<p class="note">起步组合约 <b>130–200 元/月</b>（即梦基础 69＋可灵黄金约 58–66）；量产组合约 <b>510–650 元/月</b>。先月付试抽卡率，跑顺再年付。</p>
+</div>
+<div class="field">
+<div class="field-head"><label for="pace">每周成片产能</label>
+<span class="val"><input type="number" id="pace-n" min="0.5" max="60" step="0.5" value="4" /><span class="unit">分钟/周</span></span></div>
+<input type="range" id="pace" min="0.5" max="30" step="0.5" value="4" />
+<p class="note">推算制作周期：<b class="num" id="cycle-out">约 22.5 周（5.2 个月）</b>。团队流水线可达 5–10 集/天，单人勿按此规划。</p>
+</div>
+</section>
+
+<section class="card" aria-label="时间成本">
+<h2><span class="step">伍</span>你的时间：最容易假装免费的一项</h2>
+<p class="sub">「3000 元做 80 集」的神话就是把人力抹掉算出来的。现金成本和含时间的全成本分开看，才知道这部剧到底贵在哪。</p>
+<div class="field">
+<div class="field-head"><label>时间成本计入方式</label></div>
+<div class="seg" id="labor-seg" role="group" aria-label="时间成本计入方式">
+<button type="button" data-labor="on" class="active">计入全成本</button>
+<button type="button" data-labor="off">只看现金</button>
+</div>
+</div>
+<div class="field">
+<div class="field-head"><label for="hours">每周投入工时</label>
+<span class="val"><input type="number" id="hours-n" min="1" max="100" step="1" value="25" /><span class="unit">小时/周</span></span></div>
+<input type="range" id="hours" min="1" max="60" step="1" value="25" />
+</div>
+<div class="field">
+<div class="field-head"><label for="wage">你的时薪估值</label>
+<span class="val"><input type="number" id="wage-n" min="0" max="1000" step="5" value="50" /><span class="unit">元/小时</span></span></div>
+<input type="range" id="wage" min="0" max="300" step="5" value="50" />
+<p class="note">总工时约 <b class="num" id="labor-hours">563 小时</b>，折时间成本 <b class="num" id="labor-cost">¥28,125</b>。这段时间拿去接外包单，是另一笔可算的账。</p>
+</div>
+</section>
+
+<section class="card" aria-label="投流">
+<h2><span class="step">陆</span>营销 / 投流：真正的成本大头</h2>
+<p class="sub">行业成本结构里投流约占流水的 <b>70%–82.5%</b>，制作只占约 7.5%（雪球/搜狐转引估算，与上市公司财报互证：掌阅 2025 年短剧衍生收入 18.55 亿元、销售费用 20.79 亿元）。免费分账剧靠平台自然分发可填 0；付费剧不投流基本没量。</p>
+<div class="field">
+<div class="field-head"><label for="adspend">投流预算</label>
+<span class="val"><input type="number" id="adspend-n" min="0" max="1000000" step="500" value="0" /><span class="unit">元</span></span></div>
+<input type="range" id="adspend" min="0" max="200000" step="500" value="0" />
+<p class="note">全行业投流日耗约 1.5 亿–1.7 亿元。投流费全额计入右侧总成本——它和制作费一样是真金白银。</p>
+</div>
+<div class="field">
+<div class="field-head"><label for="roi">预期投流 ROI</label>
+<span class="val"><input type="number" id="roi-n" min="0.1" max="2" step="0.01" value="0.80" /><span class="unit">流水/投流</span></span></div>
+<input type="range" id="roi" min="0.1" max="1.5" step="0.01" value="0.80" />
+<p class="note">成熟投流团队 ROI 仅 <b>1.03–1.07</b>，中小团队普遍 <b>&lt;0.8</b>（投 100 元回不到 80 元流水）。按你的投流额推算：带来流水约 <b class="num" id="roi-flow">¥0</b>，投流占该流水 <b class="num" id="roi-share">—</b>（报告参考带 70%–82.5%）。</p>
+</div>
+</section>
+
+<section class="card" aria-label="变现假设">
+<h2><span class="step">柒</span>变现假设：播放量值多少钱</h2>
+<p class="sub">免费分账（IAA）按万播单价结算；单价的定价权在平台手里，2026 年已经塌过一轮。</p>
+<div class="field">
+<div class="field-head"><label for="rate">万播单价</label>
+<span class="val"><input type="number" id="rate-n" min="1" max="200" step="0.5" value="8" /><span class="unit">元/万次</span></span></div>
+<input type="range" id="rate" min="1" max="100" step="0.5" value="8" />
+<p class="note">2026 年红果口径已跌至 <b>5–10 元/万播</b>（2025 年下半年还是 30–100 元，跌幅超 90%）。实证：1.8 亿播放结算 18 万元；1.6 亿播放分账仅 39 万元。</p>
+</div>
+<div class="field">
+<div class="field-head"><label>参考平台口径</label></div>
+<div class="seg" id="rate-seg" role="group" aria-label="万播单价参考">
+<button type="button" data-rate="8" class="active">红果 2026 · 约 8 元</button>
+<button type="button" data-rate="15">旧测算隐含价 · 约 15 元</button>
+<button type="button" data-rate="50">2025 旧价 · 约 50 元</button>
+</div>
+<p class="note">「约 15 元」来自搜狐转引测算：一部成本 9,100 元的剧约需 607 万次播放回本，隐含万播价约 15 元。快手星芒为梯度千次价（2024 年公开规则转引：≤1000 万播放 15 元/千次，2026 年现行版未能核实），与万播口径不可直接换算，未做成按钮；绿泡泡（微信）为分成制：人均观看 ≥10 分钟给 75% 现金＋10% 广告金，优质新剧最高 90%——比例制无法折万播单价，未列入。</p>
+</div>
+</section>
+</div>
+
+<!-- ============ RESULTS ============ -->
+<div class="results">
+<div class="wm" id="wm" aria-hidden="true"><span id="wm-text"></span></div>
+<section class="card" aria-label="测算结果">
+<h2><span class="step">账</span>测算结果</h2>
+<p class="sub">随左侧输入实时重算。现金成本 = 真金白银要掏的钱；全成本再加上你自己的时间。</p>
+<div class="hero-nums">
+<div class="hero-num main">
+<p class="k">现金总成本（含投流）</p>
+<p class="v num" id="out-cash">¥0</p>
+</div>
+<div class="hero-num">
+<p class="k">全成本（再计入时间）</p>
+<p class="v num" id="out-full">¥0</p>
+</div>
+</div>
+<div class="mini-stats">
+<span>单集现金成本 <b class="num" id="out-perep">¥0</b></span>
+<span>单分钟现金成本 <b class="num" id="out-permin">¥0</b></span>
+<span>制作周期 <b class="num" id="out-cycle">—</b></span>
+</div>
+<div id="verdict" class="verdict warn"></div>
+</section>
+
+<section class="card" aria-label="成本明细">
+<h2><span class="step">细</span>成本分项明细</h2>
+<p class="sub">占比条按现金总成本计算；投流单列，别让它藏在「其他」里。</p>
+<div id="bars"></div>
+<table aria-label="成本明细表">
+<thead><tr><th>分项</th><th>金额</th><th>占比</th></tr></thead>
+<tbody id="detail-body"></tbody>
+</table>
+</section>
+
+<section class="card" aria-label="回本测算">
+<h2><span class="step">本</span>回本测算</h2>
+<p class="sub">按当前万播单价，要多少播放量才能把现金成本赚回来；以及四档播放情景下的真实盈亏。</p>
+<div class="hero-nums">
+<div class="hero-num main">
+<p class="k">回本所需播放量（现金口径）</p>
+<p class="v num" id="out-be">—</p>
+</div>
+<div class="hero-num">
+<p class="k">回本所需播放量（全成本口径）</p>
+<p class="v num" id="out-be-full">—</p>
+</div>
+</div>
+<p class="note" style="font-size:12.5px;color:var(--ink-3);margin:8px 0 12px;">行业参照线：以 5000 万播放为回本线，2026 年上半年达标率约 <b>1.3%</b>——每 77 部约 1 部回本，<b>98.7% 回不了本</b>；破亿率 0.16%–0.48%。参照测算：一部成本 9,100 元的剧约需 607 万次播放回本（搜狐转引）。</p>
+<table aria-label="播放情景盈亏">
+<thead><tr><th>播放情景</th><th>分账收入</th><th>盈亏（对现金成本）</th></tr></thead>
+<tbody id="scenario-body"></tbody>
+</table>
+<div class="chart-box" style="margin-top:14px;">
+<svg id="be-chart" viewBox="0 0 600 300" role="img" aria-label="回本图：分账收入线与成本线的交点即回本播放量"></svg>
+<div class="legend">
+<span><span class="sw" style="background:var(--good);"></span>分账收入（随播放量）</span>
+<span><span class="sw" style="background:var(--accent);"></span>现金总成本</span>
+<span><span class="sw" style="background:var(--ink-3);"></span>回本点</span>
+</div>
+</div>
+</section>
+
+<section class="card" aria-label="投流测算" id="ad-card">
+<h2><span class="step">投</span>投流账：花钱买来的量值不值</h2>
+<p class="sub">投流预算已计入总成本；这里单独看它带来的流水与回款。付费（IAP）模式下，流水先扣投流、再扣平台/渠道抽成，版权方净利常只剩流水的 3%–5%（1000 万流水付费剧测算的行业口径）。</p>
+<table aria-label="投流测算表">
+<tbody id="ad-body"></tbody>
+</table>
+<p class="note" style="font-size:12.5px;color:var(--ink-3);margin:10px 0 0;" id="ad-note"></p>
+</section>
+
+<section class="card" aria-label="敏感性分析">
+<h2><span class="step">敏</span>敏感性：哪个变量最要命</h2>
+<p class="sub">其余参数不变，只动一个变量，看现金总成本与回本播放量怎么变。</p>
+<table aria-label="抽卡倍数敏感性">
+<thead><tr><th>抽卡倍数</th><th>现金总成本</th><th>回本播放量</th></tr></thead>
+<tbody id="sens-redraw"></tbody>
+</table>
+<table aria-label="万播单价敏感性" style="margin-top:12px;">
+<thead><tr><th>万播单价</th><th>回本播放量</th><th>5000 万播放时盈亏</th></tr></thead>
+<tbody id="sens-rate"></tbody>
+</table>
+</section>
+
+<section class="card" aria-label="行业分档对照">
+<h2><span class="step">比</span>你落在哪个档</h2>
+<p class="sub">报告里的成本分档（成片约 60–120 分钟）。高亮的是与你的测算最接近的一档。</p>
+<div class="bench" id="bench">
+<div class="b" data-lo="0" data-hi="12000"><div class="bk">单人自制（不计工资）</div><div class="bv num">数千元量级</div><div>视频生成费为主项；60 集×1 分钟、抽卡 2 次 ≈ 7,140 元（Seedance 官方价测算）</div></div>
+<div class="b" data-lo="12000" data-hi="30000"><div class="bk">成熟小团队打包（低端）</div><div class="bv num">1.5 万–2 万元/部</div><div>3–8 人、7–14 天交付（郑州团队报价口径，多家媒体转引）</div></div>
+<div class="b" data-lo="30000" data-hi="70000"><div class="bk">模型化全成本（60 集×90 秒）</div><div class="bv num">约 5.36 万元</div><div>894 元/集：剧本 33.6%、AI 视频 30.2%（跨进通模型估算）</div></div>
+<div class="b" data-lo="70000" data-hi="999999999"><div class="bk">精品 AI 仿真人</div><div class="bv num">6 万–20 万元/部</div><div>单分钟 800–1,200 元（国信证券经 36氪转引）</div></div>
+</div>
+<p class="note" style="font-size:12.5px;color:var(--ink-3);margin:10px 0 0;">对照：真人实拍普通短剧 30 万–70 万元/部，单分钟 8,000–12,000 元。网传「3000 元做 80 集」已被当事人澄清：只算算力、不含工资，且只是 4–6 分钟短片。</p>
+</section>
+
+<section class="card" aria-label="导出">
+<button class="copy-btn" id="copy-btn" type="button">复制测算结果（发给合伙人对账用）</button>
+<p class="copy-ok" id="copy-ok" role="status"></p>
+</section>
+</div>
+</div>
+
+<footer class="notes">
+<h3>口径与使用说明</h3>
+<ul>
+<li>本测算器是《中国 AI 短剧行业现状调研报告（2025–2026）》的配套工具，全部默认单价与基准取自该报告，数据截至 2026 年 11 月 28 日；工具价格为 2026 年 10 月核对的官方页口径，平台分账与价格变动极快，签约/订阅前以平台后台与官网当日规则为准。</li>
+<li>报告刻意区分三类数字：有官方/协会/上市公司出处；机构估算、口径互不一致；从业者二手转述，未能独立核实——文中已逐项标注，社区口径只用于估量级，不得作为报价或签约依据。</li>
+<li>本工具只做成本与回本的算术测算，不预测你一定能拿到多少播放量，更不承诺收益。播放情景与行业达标率（回本率约 1.3%）请对照着看。</li>
+</ul>
+<h3>授权与防转用说明（卖家须知，买家可略过）</h3>
+<ul>
+<li><b>这道门能挡住什么：</b>本页已改为授权码解锁——只拿到链接的人看不到、也用不了测算器；授权码在页面里只存哈希指纹、不存明文，就算有人扒源码也抄不走码池；测算结果带买家码尾号水印，复制出去的账单同样带尾号，截图或账单被转卖时能认出来源。</li>
+<li><b>发放流程：</b>付款后从码池取一枚未发出的码，私信发给买家，并记下「码尾号 ↔ 买家闲鱼 ID」的对应关系（码不绑设备，买家换设备重新输入即可）。发现某个码被公开传播，联系重建本页换掉码池，旧码立即失效，再给受影响的正版买家补发新码。</li>
+<li><b>它挡不住什么（说实话）：</b>买家主动把自己的码告诉别人，本页无从分辨；录屏、逐项抄走数字也防不了。这类静态页没有服务器，做不到真正的账号登录、设备绑定、到期自动停用和远程封禁——要做到那一步，需要把工具升级成带后端的版本，成本和维护都更高，现阶段一人一码＋水印溯源是性价比最高的挡法。</li>
+<li><b>和 PDF 配套：</b>PDF 交付时每份打买家专属水印（页脚放闲鱼 ID＋订单尾号，正文加浅色斜纹），与本页的一人一码是同一套思路：不追求绝对防住，只让随手转发变得麻烦、让转卖能被认出来。</li>
+</ul>
+<h3>主要来源</h3>
+<ul>
+<li>成本逐秒测算（Seedance 官方价）— Brioi：<a href="https://brioi.com/articles/ai-drama-cost/" target="_blank" rel="noopener">brioi.com/articles/ai-drama-cost</a></li>
+<li>60 集成本模型（894 元/集、出片率敏感性）— 跨进通：<a href="https://www.kuajintong.com/posts/tools/ai-shortdrama-economics-2026/" target="_blank" rel="noopener">kuajintong.com</a></li>
+<li>回本率 1.3%、1.6 亿播放分账 39 万元、万播收益下跌 — 腾讯新闻：<a href="https://news.qq.com/rain/a/20261114A0D59H00" target="_blank" rel="noopener">news.qq.com</a></li>
+<li>投流占 82.5% 成本结构长文 — 雪球：<a href="https://www.xueqiu.com/9585822216/411880303" target="_blank" rel="noopener">xueqiu.com</a></li>
+<li>红果取消保底、分成系数 60→40、过稿率 7.5% — 36氪：<a href="https://www.36kr.com/p/3829209396044032" target="_blank" rel="noopener">36kr.com</a></li>
+<li>微信绿泡泡 75%/90% 分成 — 界面新闻：<a href="https://www.jiemian.com/article/15295086.html" target="_blank" rel="noopener">jiemian.com</a></li>
+<li>工具价格对比（2026-10 官方核对）— iosur：<a href="https://iosur.com/zh/posts/chinese-models-tested/" target="_blank" rel="noopener">iosur.com</a></li>
+<li>社区实测 6 集成本拆解与外包报价 — 特种猫社区：<a href="https://bbs.aimao.com/t/g/628.html" target="_blank" rel="noopener">bbs.aimao.com</a></li>
+</ul>
+</footer>
+</div>
+
+<script>
+(function () {
+"use strict";
+var $ = function (id) { return document.getElementById(id);};
+var KEYS = ["eps","sec","price","redraw","script","image","storyboard","dub","edit","asset","tool","pace","hours","wage","adspend","roi","rate"];
+var state = {};
+var laborOn = true;
+
+function readInputs() {
+KEYS.forEach(function (k) {
+var el = $(k + "-n");
+var v = parseFloat(el.value);
+state[k] = isNaN(v)? 0: v;
+});
+}
+function fmtYuan(v) {
+var neg = v < 0; v = Math.abs(Math.round(v));
+var s = String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+return (neg? "-¥": "¥") + s;
+}
+function fmtWanPlays(wan) { // wan = 万次
+if (wan >= 10000) return (wan / 10000).toFixed(2).replace(/\.?0+$/, "") + " 亿次";
+if (wan >= 100) return Math.round(wan).toLocaleString("zh-CN") + " 万次";
+return wan.toFixed(1) + " 万次";
+}
+function pct(v) { return (v * 100).toFixed(1) + "%";}
+
+function compute(s) {
+var totalSec = s.eps * s.sec;
+var totalMin = totalSec / 60;
+var weeks = s.pace > 0? totalMin / s.pace: 0;
+var months = weeks / 4.345;
+var videoPerEp = s.sec * s.price * s.redraw;
+var items = [
+{ key: "video", name: "AI 视频生成", note: "单价 " + s.price.toFixed(2) + " 元/秒 × 抽卡 " + s.redraw + " 次", amt: videoPerEp * s.eps},
+{ key: "script", name: "剧本", note: s.script + " 元/集", amt: s.script * s.eps},
+{ key: "image", name: "图像 / 首帧", note: s.image + " 元/集", amt: s.image * s.eps},
+{ key: "storyboard", name: "分镜", note: s.storyboard + " 元/集", amt: s.storyboard * s.eps},
+{ key: "dub", name: "配音", note: s.dub + " 元/集", amt: s.dub * s.eps},
+{ key: "edit", name: "剪辑 / 字幕 / 后期", note: s.edit + " 元/集", amt: s.edit * s.eps},
+{ key: "tool", name: "工具订阅", note: s.tool + " 元/月 × " + months.toFixed(1) + " 个月", amt: s.tool * months},
+{ key: "asset", name: "一次性投入", note: "资产搭建等", amt: s.asset},
+{ key: "adspend", name: "营销 / 投流", note: s.adspend > 0? "ROI " + s.roi.toFixed(2): "未投流", amt: s.adspend}
+];
+var cash = 0;
+items.forEach(function (i) { cash += i.amt;});
+var laborHours = weeks * s.hours;
+var laborCost = laborHours * s.wage;
+var full = cash + (laborOn? laborCost: 0);
+var beWan = s.rate > 0? cash / s.rate: Infinity; // 万次
+var beWanFull = s.rate > 0? full / s.rate: Infinity;
+var adFlow = s.adspend * s.roi;
+return {
+totalSec: totalSec, totalMin: totalMin, weeks: weeks, months: months,
+items: items, cash: cash, laborHours: laborHours, laborCost: laborCost,
+full: full, perEp: s.eps > 0? cash / s.eps: 0, perMin: totalMin > 0? cash / totalMin: 0,
+beWan: beWan, beWanFull: beWanFull, adFlow: adFlow,
+videoPerEp: videoPerEp
+};
+}
+
+function drawChart(r) {
+var svg = $("be-chart");
+var W = 600, H = 300, L = 64, R = 14, T = 16, B = 36;
+var pw = W - L - R, ph = H - T - B;
+// x max (万次): at least 1.6x breakeven, at least 5000万, cap display
+var xmax = Math.max(r.beWan * 1.6, 5000);
+if (!isFinite(xmax) || xmax <= 0) xmax = 10000;
+var revAtMax = xmax * state.rate;
+var ymax = Math.max(r.cash * 1.2, revAtMax * 1.05, 1);
+function X(wan) { return L + (wan / xmax) * pw;}
+function Y(yuan) { return T + ph - (yuan / ymax) * ph;}
+var parts = [];
+// gridlines + y labels (0, 50%, 100%)
+[0, 0.5, 1].forEach(function (f) {
+var y = Y(ymax * f);
+parts.push('<line x1="' + L + '" y1="' + y + '" x2="' + (W - R) + '" y2="' + y + '" stroke="var(--line)" stroke-width="1"/>');
+parts.push('<text x="' + (L - 6) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="var(--ink-3)">' + fmtYuan(ymax * f).replace("¥", "") + '</text>');
+});
+// x labels
+[0, 0.5, 1].forEach(function (f) {
+var wan = xmax * f;
+var label = wan >= 10000? (wan / 10000).toFixed(2).replace(/\.?0+$/, "") + "亿": Math.round(wan) + "万";
+parts.push('<text x="' + X(wan) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="11" fill="var(--ink-3)">' + label + '次</text>');
+});
+parts.push('<text x="' + (L - 6) + '" y="' + (T - 4) + '" text-anchor="end" font-size="11" fill="var(--ink-3)">元</text>');
+// revenue line
+parts.push('<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(xmax) + '" y2="' + Y(revAtMax) + '" stroke="var(--good)" stroke-width="2.5"/>');
+// cost line
+parts.push('<line x1="' + X(0) + '" y1="' + Y(r.cash) + '" x2="' + (W - R) + '" y2="' + Y(r.cash) + '" stroke="var(--accent)" stroke-width="2.5"/>');
+// breakeven point
+if (isFinite(r.beWan) && r.beWan <= xmax) {
+parts.push('<circle cx="' + X(r.beWan) + '" cy="' + Y(r.cash) + '" r="5" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/>');
+parts.push('<line x1="' + X(r.beWan) + '" y1="' + Y(r.cash) + '" x2="' + X(r.beWan) + '" y2="' + Y(0) + '" stroke="var(--ink-3)" stroke-width="1" stroke-dasharray="4 3"/>');
+var anchor = r.beWan / xmax > 0.72? "end": "middle";
+parts.push('<text x="' + X(r.beWan) + '" y="' + (Y(0) + 16) + '" text-anchor="' + anchor + '" font-size="11.5" fill="var(--ink)" font-weight="700">回本点 ' + fmtWanPlays(r.beWan) + '</text>');
+}
+svg.innerHTML = parts.join("");
+}
+
+function render() {
+readInputs();
+var r = compute(state);
+// helper texts
+$("total-min").textContent = Math.round(r.totalMin) + " 分钟";
+$("yield-rate").textContent = state.redraw > 0? Math.round(100 / state.redraw) + "%": "—";
+$("eff-price").textContent = (state.price * state.redraw).toFixed(2) + " 元/秒";
+$("cycle-out").textContent = "约 " + r.weeks.toFixed(1) + " 周（" + r.months.toFixed(1) + " 个月）";
+$("labor-hours").textContent = Math.round(r.laborHours).toLocaleString("zh-CN") + " 小时";
+$("labor-cost").textContent = fmtYuan(r.laborCost);
+$("roi-flow").textContent = fmtYuan(r.adFlow);
+$("roi-share").textContent = r.adFlow > 0? pct(state.adspend / r.adFlow): "—";
+// hero
+$("out-cash").innerHTML = fmtYuan(r.cash);
+$("out-full").innerHTML = fmtYuan(r.full) + (laborOn? "": ' <small>（未计时间）</small>');
+$("out-perep").textContent = fmtYuan(r.perEp);
+$("out-permin").textContent = fmtYuan(r.perMin);
+$("out-cycle").textContent = r.weeks.toFixed(1) + " 周";
+$("out-be").textContent = isFinite(r.beWan)? fmtWanPlays(r.beWan): "—";
+$("out-be-full").textContent = isFinite(r.beWanFull)? fmtWanPlays(r.beWanFull): "—";
+// verdict
+var v = $("verdict");
+var be = r.beWan;
+var msg, cls;
+if (state.adspend > 0 && state.roi < 1) {
+cls = "bad";
+msg = "<b>先看投流：</b>ROI " + state.roi.toFixed(2) + " 意味着投 " + fmtYuan(state.adspend) + " 只换回约 " + fmtYuan(r.adFlow) + " 流水，还没扣平台抽成就已经亏了 " + fmtYuan(state.adspend - r.adFlow) + "。中小团队 ROI 普遍 &lt;0.8，这正是 98.7% 回不了本的主因之一。";
+} else if (be <= 1000) {
+cls = "good";
+msg = "<b>回本门槛相对低：</b>约 " + fmtWanPlays(be) + " 播放即可覆盖现金成本。但行业达标率只有约 1.3%，门槛低不等于拿得到量——先小成本试水验证题材，再扩集。";
+} else if (be <= 5000) {
+cls = "warn";
+msg = "<b>回本需要约 " + fmtWanPlays(be) + " 播放</b>，已接近 5000 万的行业回本参照线（达标率约 1.3%）。这个预算下，题材验证比制作规格重要得多。";
+} else {
+cls = "bad";
+msg = "<b>回本需要约 " + fmtWanPlays(be) + " 播放</b>，超过 5000 万行业回本参照线；2026 年上半年破亿率仅约 0.16%–0.48%。按这个成本结构入局，等于把回本押在彩票级概率上——先砍成本或换路径。";
+}
+v.className = "verdict " + cls;
+v.innerHTML = msg;
+// bars + detail
+var sorted = r.items.slice().sort(function (a, b) { return b.amt - a.amt;});
+var maxAmt = sorted.length? sorted[0].amt: 0;
+$("bars").innerHTML = sorted.filter(function (i) { return i.amt > 0;}).map(function (i) {
+var w = maxAmt > 0? (i.amt / maxAmt) * 100: 0;
+var share = r.cash > 0? (i.amt / r.cash) * 100: 0;
+return '<div class="bar-row"><span class="bl">' + i.name + '</span><span class="bt"><span class="bf' + (i.key === "adspend"? " hot": "") + '" style="width:' + w.toFixed(1) + '%"></span></span><span class="bp num">' + share.toFixed(1) + '%</span></div>';
+}).join("");
+var rows = r.items.map(function (i) {
+var share = r.cash > 0? (i.amt / r.cash) * 100: 0;
+return "<tr><td>" + i.name + '<span class="src">' + i.note + "</span></td><td class='num'>" + fmtYuan(i.amt) + "</td><td class='num'>" + share.toFixed(1) + "%</td></tr>";
+}).join("");
+rows += "<tr><td>时间成本" + (laborOn? "": "（未计入全成本）") + '<span class="src">' + Math.round(r.laborHours) + " 小时 × " + state.wage + " 元</span></td><td class='num'>" + fmtYuan(r.laborCost) + "</td><td class='num'>—</td></tr>";
+rows += "<tr class='total'><td>现金总成本</td><td class='num'>" + fmtYuan(r.cash) + "</td><td class='num'>100%</td></tr>";
+$("detail-body").innerHTML = rows;
+// scenarios
+var scen = [
+{ label: "冷启动（100 万播放）", wan: 100},
+{ label: "小有水花（1,000 万播放）", wan: 1000},
+{ label: "行业回本线（5,000 万播放）", wan: 5000},
+{ label: "破亿爆款（1 亿播放）", wan: 10000}
+];
+$("scenario-body").innerHTML = scen.map(function (sc) {
+var rev = sc.wan * state.rate;
+var pl = rev - r.cash;
+return "<tr><td>" + sc.label + "</td><td class='num'>" + fmtYuan(rev) + "</td><td class='num " + (pl >= 0? "pos": "neg") + "'>" + (pl >= 0? "+": "") + fmtYuan(pl).replace("-¥", "-¥") + "</td></tr>";
+}).join("");
+// ad card
+var adRows = "";
+if (state.adspend > 0) {
+var netLo = r.adFlow * 0.03, netHi = r.adFlow * 0.05;
+adRows += "<tr><td>投流预算（已计入总成本）</td><td class='num'>" + fmtYuan(state.adspend) + "</td></tr>";
+adRows += "<tr><td>预期带来充值流水（× ROI " + state.roi.toFixed(2) + "）</td><td class='num'>" + fmtYuan(r.adFlow) + "</td></tr>";
+adRows += "<tr><td>投流占该流水比例</td><td class='num'>" + pct(state.adspend / r.adFlow) + "</td></tr>";
+adRows += "<tr><td>投流毛差（流水 − 投流，未扣平台抽成）</td><td class='num " + (r.adFlow - state.adspend >= 0? "pos": "neg") + "'>" + fmtYuan(r.adFlow - state.adspend) + "</td></tr>";
+adRows += "<tr><td>版权方估算净回款（流水 × 3%–5%，IAP 口径）</td><td class='num'>" + fmtYuan(netLo) + " – " + fmtYuan(netHi) + "</td></tr>";
+$("ad-note").textContent = state.roi < 1
+? "ROI 低于 1：投流本身就在亏钱，流水越大亏得越多。报告口径下投流约占流水 70%–82.5%（对应 ROI 约 1.2–1.4 的成熟打法），中小团队普遍达不到。"
+: "注意：净回款只剩流水的 3%–5% 是付费剧的行业常态——投流跑正 ROI 只是第一关，抽成之后才是你的钱。免费分账（IAA）路线通常不自投流，靠平台自然分发，代价是接受 5–10 元/万播的低单价。";
+} else {
+adRows += "<tr><td>当前投流预算</td><td class='num'>¥0（未投流）</td></tr>";
+adRows += "<tr><td>对照：若投流占流水 70%–82.5%</td><td class='num'>每 100 元流水要先烧掉 70–82.5 元买量</td></tr>";
+$("ad-note").textContent = "走红果等免费分账路线时，多数剧不单独投流、靠平台自然分发；走小程序付费（IAP）路线则必须自己投流。在左侧「陆 · 投流」填入预算和预期 ROI，这里会算出它带来的流水、占流水比例和估算净回款。";
+}
+$("ad-body").innerHTML = adRows;
+// sensitivity: redraw
+$("sens-redraw").innerHTML = [3, 5, 8].map(function (rd) {
+var s2 = Object.assign({}, state, { redraw: rd});
+var rr = compute(s2);
+var mark = rd === Math.round(state.redraw)? "（当前）": "";
+return "<tr><td>" + rd + " 次" + mark + "</td><td class='num'>" + fmtYuan(rr.cash) + "</td><td class='num'>" + fmtWanPlays(rr.beWan) + "</td></tr>";
+}).join("");
+// sensitivity: rate
+$("sens-rate").innerHTML = [5, 8, 10, 30].map(function (rt) {
+var be = rt > 0? r.cash / rt: Infinity;
+var pl = 5000 * rt - r.cash;
+var mark = rt === Math.round(state.rate)? "（当前附近）": "";
+return "<tr><td>" + rt + " 元/万次" + mark + "</td><td class='num'>" + fmtWanPlays(be) + "</td><td class='num " + (pl >= 0? "pos": "neg") + "'>" + fmtYuan(pl) + "</td></tr>";
+}).join("");
+// bench highlight: compare production-only cash (exclude adspend) to tiers
+var prodCash = r.cash - state.adspend;
+var best = null, bestDist = Infinity;
+document.querySelectorAll("#bench.b").forEach(function (el) {
+el.classList.remove("you");
+var lo = parseFloat(el.getAttribute("data-lo")), hi = parseFloat(el.getAttribute("data-hi"));
+var d = prodCash < lo? lo - prodCash: (prodCash > hi? prodCash - hi: 0);
+if (d < bestDist) { bestDist = d; best = el;}
+});
+if (best) {
+best.classList.add("you");
+var bk = best.querySelector(".bk");
+if (bk && bk.getAttribute("data-orig") === null) bk.setAttribute("data-orig", bk.textContent);
+if (bk) bk.textContent = bk.getAttribute("data-orig") + " ← 你的制作成本（不含投流 " + fmtYuan(prodCash) + "）最接近这一档";
+}
+drawChart(r);
+}
+
+// bind slider <-> number pairs
+KEYS.forEach(function (k) {
+var range = $(k), num = $(k + "-n");
+range.addEventListener("input", function () { num.value = range.value; clearPresets(); render();});
+num.addEventListener("input", function () {
+var v = parseFloat(num.value);
+if (!isNaN(v)) { range.value = Math.min(parseFloat(range.max), Math.max(parseFloat(range.min), v));}
+clearPresets(); render();
+});
+});
+function clearPresets() {
+document.querySelectorAll(".preset-btn").forEach(function (b) { b.classList.remove("active");});
+}
+// labor segmented
+$("labor-seg").addEventListener("click", function (e) {
+var btn = e.target.closest("button"); if (!btn) return;
+laborOn = btn.getAttribute("data-labor") === "on";
+this.querySelectorAll("button").forEach(function (b) { b.classList.toggle("active", b === btn);});
+render();
+});
+// rate segmented
+$("rate-seg").addEventListener("click", function (e) {
+var btn = e.target.closest("button"); if (!btn) return;
+this.querySelectorAll("button").forEach(function (b) { b.classList.toggle("active", b === btn);});
+$("rate").value = btn.getAttribute("data-rate");
+$("rate-n").value = btn.getAttribute("data-rate");
+render();
+});
+// presets
+var PRESETS = {
+trial: { eps: 3, sec: 90, price: 0.60, redraw: 4, script: 0, image: 60, storyboard: 0, dub: 15, edit: 0, asset: 0, tool: 69, pace: 4, hours: 10, wage: 50, adspend: 0, roi: 0.80, rate: 8},
+solo: { eps: 60, sec: 90, price: 0.60, redraw: 5, script: 300, image: 60, storyboard: 100, dub: 15, edit: 150, asset: 0, tool: 199, pace: 4, hours: 25, wage: 50, adspend: 0, roi: 0.80, rate: 8},
+premium: { eps: 60, sec: 90, price: 0.99, redraw: 8, script: 800, image: 150, storyboard: 200, dub: 60, edit: 250, asset: 0, tool: 650, pace: 3, hours: 40, wage: 80, adspend: 0, roi: 0.80, rate: 8},
+paid: { eps: 60, sec: 90, price: 0.60, redraw: 5, script: 300, image: 60, storyboard: 100, dub: 15, edit: 150, asset: 0, tool: 199, pace: 4, hours: 25, wage: 50, adspend: 50000, roi: 0.80, rate: 8}
+};
+document.querySelectorAll(".preset-btn").forEach(function (btn) {
+btn.addEventListener("click", function () {
+var p = PRESETS[btn.getAttribute("data-preset")]; if (!p) return;
+clearPresets(); btn.classList.add("active");
+Object.keys(p).forEach(function (k) {
+var range = $(k), num = $(k + "-n");
+num.value = p[k];
+range.value = Math.min(parseFloat(range.max), Math.max(parseFloat(range.min), p[k]));
+});
+document.querySelectorAll("#rate-seg button").forEach(function (b) {
+b.classList.toggle("active", parseFloat(b.getAttribute("data-rate")) === p.rate);
+});
+render();
+});
+});
+// copy summary
+$("copy-btn").addEventListener("click", function () {
+readInputs();
+var r = compute(state);
+var lines = [
+"AI 短剧成本测算（口径截至 2026-11-28）",
+"规模：" + state.eps + " 集 × " + state.sec + " 秒 = " + Math.round(r.totalMin) + " 分钟成片，周期约 " + r.weeks.toFixed(1) + " 周",
+"现金总成本（含投流）：" + fmtYuan(r.cash),
+"全成本（计入时间 " + Math.round(r.laborHours) + " 小时）：" + fmtYuan(r.full),
+"单集现金成本：" + fmtYuan(r.perEp) + "｜单分钟：" + fmtYuan(r.perMin),
+"分项：" + r.items.filter(function (i) { return i.amt > 0;}).map(function (i) { return i.name + " " + fmtYuan(i.amt);}).join("；"),
+"万播单价 " + state.rate + " 元 → 回本需约 " + fmtWanPlays(r.beWan) + " 播放（行业达标率约 1.3%）"
+];
+if (state.adspend > 0) lines.push("投流：" + fmtYuan(state.adspend) + "，ROI " + state.roi.toFixed(2) + " → 流水约 " + fmtYuan(r.adFlow) + "，版权方净回款估算仅为流水的 3%–5%");
+if (document.body.getAttribute("data-auth-tail")) lines.push("授权：本测算由授权码尾号 " + document.body.getAttribute("data-auth-tail") + " 的购买者生成，仅供其本人使用");
+var text = lines.join("\n");
+function done() { $("copy-ok").textContent = "已复制，去粘贴给合伙人吧。"; setTimeout(function () { $("copy-ok").textContent = "";}, 3000);}
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(done, function () { fallback();});
+} else { fallback();}
+function fallback() {
+var ta = document.createElement("textarea");
+ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+document.body.appendChild(ta); ta.select();
+try { document.execCommand("copy"); done();} catch (e) { $("copy-ok").textContent = "复制失败，请截图保存。";}
+document.body.removeChild(ta);
+}
+});
+
+render();
+})();
+</script>
+<script>
+(function () {
+"use strict";
+/* 授权码校验：页面里只存授权码的 SHA-256 指纹，不存明文，扒源码抄不走码池。 */
+function sha256(ascii) {
+function rr(v, a) { return (v >>> a) | (v << (32 - a));}
+var maxWord = Math.pow(2, 32);
+var result = "";
+var words = [], asciiBitLength = ascii.length * 8;
+var hash = sha256.h = sha256.h || [], k = sha256.k = sha256.k || [];
+var primeCounter = k.length, isComposite = {}, i, j;
+for (var candidate = 2; primeCounter < 64; candidate++) {
+if (!isComposite[candidate]) {
+for (i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+hash[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
+k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
+}
+}
+ascii += "\x80";
+while (ascii.length % 64 - 56) ascii += "\x00";
+for (i = 0; i < ascii.length; i++) {
+words[i >> 2] |= ascii.charCodeAt(i) << ((3 - i) % 4) * 8;
+}
+words[words.length] = ((asciiBitLength / maxWord) | 0);
+words[words.length] = asciiBitLength;
+for (j = 0; j < words.length;) {
+var w = words.slice(j, j += 16), oldHash = hash;
+hash = hash.slice(0, 8);
+for (i = 0; i < 64; i++) {
+var w15 = w[i - 15], w2 = w[i - 2];
+var a = hash[0], e = hash[4];
+var temp1 = hash[7]
++ (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25))
++ ((e & hash[5]) ^ ((~e) & hash[6]))
++ k[i]
++ (w[i] = (i < 16)? w[i]: (
+w[i - 16]
++ (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3))
++ w[i - 7]
++ (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))
+) | 0);
+var temp2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22))
++ ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+hash = [(temp1 + temp2) | 0].concat(hash);
+hash[4] = (hash[4] + temp1) | 0;
+}
+for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+}
+for (i = 0; i < 8; i++) {
+for (j = 3; j + 1; j--) {
+var b = (hash[i] >> (j * 8)) & 255;
+result += ((b < 16)? "0": "") + b.toString(16);
+}
+}
+return result;
+}
+var HASHES = {
+"cb70e4cfb686b7e6a917d3570f2d9eaf182eddfa25e7579cde99c8fadcc48b98": { who: "店主本人", tail: "8888"},
+"cfc9e7aa85ecf010ce29abc985ccb3e52b6cc06ce2d53eb47a139105a4003a7f": { who: "购买者", tail: "7P2Q"},
+"380a59ea564f295a93f8716a5f76514b2723bb1998a35ad47746f5f4d41a3fa4": { who: "购买者", tail: "2X9L"},
+"b29902d7ff659fbacaa4eddd4a44ff1d866a7c7b692781dd1edc73d6796b50aa": { who: "购买者", tail: "5K8N"},
+"7b6f2c02b8504ef754018a3e20098b3ad568bdc42450bf1c05fdab11158c2234": { who: "购买者", tail: "6R3P"},
+"509931ab502da7679771b6c348f17c67f5d43dd5ffa59aec3815c9c57498305c": { who: "购买者", tail: "9M7K"},
+"7e8b2758fa53824ecda4a362cf5b8ac6e0efdc5ebe651cf55f936415d0c897ed": { who: "购买者", tail: "8T4W"},
+"95a9410ed8175aef4d726d12eb144406d1c817e329938be773f005a08f7b86ef": { who: "购买者", tail: "3P9R"},
+"66ece4b6d1d9b180c1f2bb7886060f143588a81a37ecbf907083fe02a59db075": { who: "购买者", tail: "4W2M"},
+"970054f96a23b8620fba88ef1fef5a0ce158006ab541d2ede4c3bfb2af097bbe": { who: "购买者", tail: "7Q6T"},
+"d0aac675ab1032b7ab41612b526a28399c823e7703245e79a9c3d7ccdebaaeb0": { who: "购买者", tail: "9N5X"}
+};
+var gate = document.getElementById("gate");
+var form = document.getElementById("gate-form");
+var input = document.getElementById("gate-input");
+var err = document.getElementById("gate-err");
+function candidates(raw) {
+var s = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+var list = [];
+if (s.length === 12) list.push(s.slice(0, 4) + "-" + s.slice(4, 8) + "-" + s.slice(8, 12));
+if (s.length > 8) list.push(s.slice(0, 4) + "-" + s.slice(4, s.length - 4) + "-" + s.slice(s.length - 4));
+return list;
+}
+form.addEventListener("submit", function (e) {
+e.preventDefault();
+var rec = null;
+candidates(input.value).forEach(function (code) {
+if (!rec) rec = HASHES[sha256(code)] || null;
+});
+if (!rec) {
+err.textContent = "这个授权码无效——检查一下有没有输错（注意区分 0/O、1/I），或私信卖家核对。";
+input.select();
+return;
+}
+err.textContent = "";
+document.body.classList.remove("locked");
+document.body.setAttribute("data-auth-tail", rec.tail);
+document.getElementById("auth-who").textContent = rec.who;
+document.getElementById("auth-tail").textContent = rec.tail;
+document.getElementById("auth-bar").classList.add("show");
+document.getElementById("wm-text").textContent = "授权尾号 " + rec.tail + " · 仅限购买者本人使用 · 授权尾号 " + rec.tail;
+document.getElementById("wm").classList.add("show");
+gate.hidden = true;
+window.scrollTo(0, 0);
+});
+document.getElementById("relock-btn").addEventListener("click", function () {
+document.body.classList.add("locked");
+document.body.removeAttribute("data-auth-tail");
+document.getElementById("auth-bar").classList.remove("show");
+document.getElementById("wm").classList.remove("show");
+input.value = "";
+gate.hidden = false;
+window.scrollTo(0, 0);
+input.focus();
+});
+input.focus();
+})();
+</script>
+</body>
+</html>
