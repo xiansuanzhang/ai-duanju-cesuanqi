@@ -239,38 +239,12 @@ color: var(--ink); opacity:.07;
 <body class="locked">
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
 <div class="gate-card">
-<p class="kicker">购买者专享 · 一人一码</p>
 <h2 id="gate-title">输入授权码，解锁测算器</h2>
-<p>这个测算器是《AI 短剧入局调研包》的配套工具，<b>光有链接还不能用</b>。购买后，卖家会通过闲鱼私信发你一枚专属授权码（一人一码），在下面输入即可解锁本页全部功能。</p>
 <form class="gate-form" id="gate-form">
 <input type="text" id="gate-input" placeholder="例如 XSZR-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="授权码" />
 <button type="submit">解锁</button>
 </form>
 <p class="gate-err" id="gate-err" role="alert"></p>
-<div class="gate-rules">
-<ul>
-<li><b>一人一码</b>：你的码只发给你一个人，转给别人用属于违约，卖家可作废该码。</li>
-<li><b>刷新或重新打开本页需要重新输入</b>——码就留在你的购买私信里，随时能找回，不绑设备、换手机电脑照样用。</li>
-<li><b>结果带水印</b>：解锁后，测算结果区和复制出去的账单都会带上你的授权码尾号，截图外传能查到来源。</li>
-</ul>
-</div>
-<details>
-<summary>还没有授权码？</summary>
-<p style="margin-top:6px;">请回到闲鱼商品页购买《AI 短剧入局调研报告＋成本测算器》，付款后私信卖家领取你的专属授权码。只收到链接、没有码，是无法使用的。</p>
-</details>
-<details>
-<summary>码输对了却提示无效？</summary>
-<p style="margin-top:6px;">先检查三处：字母 O 和数字 0、字母 I 和数字 1 不要混；连字符可打可不打；复制时别带空格。还不行就把购买截图私信卖家，卖家核对后补发。</p>
-</details>
-<details open>
-<summary>授权与防转用说明</summary>
-<ul style="margin:6px 0 0;padding-left:18px;">
-<li><b>这道门能挡住什么：</b>本页已改为授权码解锁——只拿到链接的人看不到、也用不了测算器；授权码在页面里只存哈希指纹、不存明文，就算有人扒源码也抄不走码池；测算结果带买家码尾号水印，复制出去的账单同样带尾号，截图或账单被转卖时能认出来源。</li>
-<li><b>发放流程：</b>付款后从码池取一枚未发出的码，私信发给买家，并记下「码尾号 ↔ 买家闲鱼 ID」的对应关系（码不绑设备，买家换设备重新输入即可）。发现某个码被公开传播，联系重建本页换掉码池，旧码立即失效，再给受影响的正版买家补发新码。</li>
-<li><b>它挡不住什么（说实话）：</b>买家主动把自己的码告诉别人，本页无从分辨；录屏、逐项抄走数字也防不了。这类静态页没有服务器，做不到真正的账号登录、设备绑定、到期自动停用和远程封禁——要做到那一步，需要把工具升级成带后端的版本，成本和维护都更高，现阶段一人一码＋水印溯源是性价比最高的挡法。</li>
-<li><b>和 PDF 配套：</b>PDF 交付时每份打买家专属水印（页脚放闲鱼 ID＋订单尾号，正文加浅色斜纹），与本页的一人一码是同一套思路：不追求绝对防住，只让随手转发变得麻烦、让转卖能被认出来。</li>
-</ul>
-</details>
 </div>
 </div>
 <div class="wrap">
