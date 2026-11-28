@@ -179,12 +179,10 @@ footer.notes a:hover { text-decoration: underline;}
 .tag-hedge { display: inline-block; font-size: 11px; border: 1px solid var(--warn); color: var(--warn); border-radius: 4px; padding: 0 5px; margin-left: 4px; vertical-align: 1px; white-space: nowrap;}
 
 /* ===== 授权门 ===== */
-body.locked { overflow: hidden;}
+body.locked { overflow: hidden; overscroll-behavior: none;}
 .gate {
-position: fixed; inset: 0; z-index: 60; overflow-y: auto;
+position: fixed; inset: 0; z-index: 60; overflow-y: auto; overscroll-behavior: contain;
 background: var(--bg);
-background: color-mix(in srgb, var(--bg) 78%, transparent);
-backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
 display: flex; align-items: flex-start; justify-content: center; padding: 28px 14px 40px;
 }
 .gate[hidden] { display: none;}
